@@ -148,3 +148,57 @@ func TestAddStyleDeduplication(t *testing.T) {
 	assert.Equal(t, firstClassName, secondClassName, "Identical styles should return the same class name")
 	assert.Len(t, sm.styles, 1, "StyleManager should not duplicate identical styles")
 }
+
+func TestGenerateCSSDeterministic(t *testing.T) {
+	sm := NewStyleManager()
+
+	// Multiple styles
+	sm.AddStyle(Props{"color": "red", "background": "white"})
+	sm.AddStyle(Props{"margin": "10px", "padding": "5px"})
+	sm.AddStyle(Props{"display": "flex", "gap": "8px"})
+
+	// Multiple animations with multiple properties per keyframe
+	anim1 := sm.AddAnimation(Keyframes{
+		"from": {"color": "red", "opacity": "0", "transform": "translateY(0)"},
+		"to":   {"color": "blue", "opacity": "1", "transform": "translateY(10px)"},
+	})
+	sm.AddAnimation(Keyframes{
+		"0%":   {"width": "0px", "height": "0px"},
+		"100%": {"width": "100px", "height": "100px"},
+	})
+
+	// Multiple composite styles with multiple pseudo-classes, pseudo-elements, and media queries
+	sm.AddCompositeStyle(CompositeStyle{
+		Default: Props{"color": "pink", "font-size": "14px"},
+		PseudoClasses: map[string]Props{
+			"hover":  {"color": "blue", "cursor": "pointer"},
+			"active": {"color": "navy", "opacity": "0.8"},
+			"focus":  {"outline": "none", "border": "1px solid blue"},
+		},
+		PseudoElements: map[string]Props{
+			"before": {"content": "'['", "color": "gray"},
+			"after":  {"content": "']'", "color": "gray"},
+		},
+		MediaQueries: map[string]Props{
+			"@media (min-width: 768px)":  {"color": "green", "background": "yellow"},
+			"@media (min-width: 1024px)": {"color": "purple", "background": "orange"},
+			"@media (max-width: 480px)":  {"color": "black", "background": "white"},
+		},
+	})
+	sm.AddCompositeStyle(CompositeStyle{
+		Default: Props{"padding": "4px", "margin": "2px"},
+	})
+
+	first := sm.GenerateCSS()
+
+	// Verify keyframe properties are sorted
+	assert.Contains(t, first, fmt.Sprintf(
+		"@keyframes %s { from { color: red; opacity: 0; transform: translateY(0); } to { color: blue; opacity: 1; transform: translateY(10px); } }",
+		anim1,
+	))
+
+	// Repeated calls must produce identical CSS output
+	for i := 0; i < 50; i++ {
+		assert.Equal(t, first, sm.GenerateCSS(), "GenerateCSS output must be deterministic across calls")
+	}
+}
