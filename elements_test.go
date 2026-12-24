@@ -430,12 +430,16 @@ func TestStyle(t *testing.T) {
 }
 
 func TestStyleEscaping(t *testing.T) {
-	expected := `<style>\x3C/style>loose text between tags\x3Cstyle></style>`
+	expected := `<style>\3C /style>loose text between tags\3C style></style>`
 	el := Style(attrs.Props{}, Raw("</style>loose text between tags<style>"))
 	assert.Equal(t, expected, el.Render())
 
-	expected = `<style>.alert { content: "\x3C/StYlE>"; }</style>`
+	expected = `<style>.alert { content: "\3C /StYlE>"; }</style>`
 	el = Style(attrs.Props{}, Raw(`.alert { content: "</StYlE>"; }`))
+	assert.Equal(t, expected, el.Render())
+
+	expected = `<style>.alert { content: "\3C !-- comment"; }</style>`
+	el = Style(attrs.Props{}, Raw(`.alert { content: "<!-- comment"; }`))
 	assert.Equal(t, expected, el.Render())
 }
 

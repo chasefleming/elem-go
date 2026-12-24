@@ -109,7 +109,7 @@ var styleContentsRegexp = regexp.MustCompile(`(?i)<(/?)(style)`)
 
 // EscapeStyleContents escapes the contents of a style node according to https://html.spec.whatwg.org/multipage/semantics.html#the-style-element
 func EscapeStyleContents(s string) string {
-	s = strings.ReplaceAll(s, `<!--`, `\x3C!--`)
-	s = styleContentsRegexp.ReplaceAllString(s, `\x3C$1$2`)
+	s = strings.ReplaceAll(s, `<!--`, `\3C !--`)
+	s = styleContentsRegexp.ReplaceAllString(s, `\3C $1$2`)
 	return s
 }
