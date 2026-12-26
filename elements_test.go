@@ -361,6 +361,18 @@ func TestCheckedEmpty(t *testing.T) {
 	assert.Equal(t, expected, el.Render())
 }
 
+func TestInertTrue(t *testing.T) {
+	expected := `<div inert>Content</div>`
+	el := Div(attrs.Props{attrs.Inert: "true"}, Text("Content"))
+	assert.Equal(t, expected, el.Render())
+}
+
+func TestInertFalse(t *testing.T) {
+	expected := `<div>Content</div>`
+	el := Div(attrs.Props{attrs.Inert: "false"}, Text("Content"))
+	assert.Equal(t, expected, el.Render())
+}
+
 // ========== Hyperlinks and Multimedia ==========
 
 func TestImg(t *testing.T) {

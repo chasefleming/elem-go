@@ -42,6 +42,7 @@ var booleanAttrs = map[string]struct{}{
 	attrs.Controls:        {},
 	attrs.Defer:           {},
 	attrs.Disabled:        {},
+	attrs.Inert:           {},
 	attrs.Ismap:           {},
 	attrs.Loop:            {},
 	attrs.Multiple:        {},
