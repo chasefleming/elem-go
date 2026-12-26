@@ -2,16 +2,23 @@ package attrs
 
 const (
 	// Universal Attributes
-
+	Accesskey       = "accesskey"
 	Alt             = "alt"
 	Class           = "class"
 	Contenteditable = "contenteditable"
 	Dir             = "dir" // Direction, e.g., "ltr" or "rtl"
+	Enterkeyhint    = "enterkeyhint"
+	Hidden          = "hidden" // Accepts "until-found". Omit it to show the element.
 	ID              = "id"
+	Inert           = "inert"
+	Inputmode       = "inputmode"
 	Lang            = "lang"
+	Popover         = "popover"
+	Slot            = "slot"
 	Style           = "style"
 	Tabindex        = "tabindex"
 	Title           = "title"
+	Translate       = "translate"
 	Loading         = "loading"
 
 	// Link/Script Attributes
