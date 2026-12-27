@@ -384,7 +384,7 @@ func TestImg(t *testing.T) {
 func TestPicture(t *testing.T) {
 	expected := `<picture><source media="(min-width:650px)" srcset="large.jpg"><img alt="A picture" src="small.jpg"></picture>`
 	el := Picture(nil,
-		Source(attrs.Props{"media": "(min-width:650px)", "srcset": "large.jpg"}),
+		Source(attrs.Props{"media": "(min-width:650px)", attrs.Srcset: "large.jpg"}),
 		Img(attrs.Props{attrs.Src: "small.jpg", attrs.Alt: "A picture"}),
 	)
 	assert.Equal(t, expected, el.Render())

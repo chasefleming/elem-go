@@ -53,3 +53,19 @@ func TestClassNames(t *testing.T) {
 		})
 	}
 }
+
+func TestLinkScriptAndImageAttrConstants(t *testing.T) {
+	cases := map[string]string{
+		Fetchpriority: "fetchpriority",
+		Hreflang:      "hreflang",
+		Imagesizes:    "imagesizes",
+		Imagesrcset:   "imagesrcset",
+		Nonce:         "nonce",
+		Ping:          "ping",
+		Decoding:      "decoding",
+		Srcset:        "srcset",
+	}
+	for got, want := range cases {
+		assert.Equal(t, want, got)
+	}
+}
