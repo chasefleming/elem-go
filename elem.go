@@ -42,6 +42,7 @@ var booleanAttrs = map[string]struct{}{
 	attrs.Controls:        {},
 	attrs.Defer:           {},
 	attrs.Disabled:        {},
+	attrs.Inert:           {},
 	attrs.Ismap:           {},
 	attrs.Loop:            {},
 	attrs.Multiple:        {},
@@ -171,6 +172,29 @@ func (t ScriptNode) Render() string {
 func (t ScriptNode) RenderWithOptions(opts RenderOptions) string {
 	var builder strings.Builder
 	t.RenderTo(&builder, opts)
+	return builder.String()
+}
+
+type CSSNode struct {
+	node Node
+}
+
+func NewCSSNode(node Node) CSSNode {
+	return CSSNode{node}
+}
+
+func (c CSSNode) RenderTo(builder *strings.Builder, opts RenderOptions) {
+	styleContents := EscapeStyleContents(c.node.Render())
+	builder.WriteString(styleContents)
+}
+
+func (c CSSNode) Render() string {
+	return c.RenderWithOptions(RenderOptions{})
+}
+
+func (c CSSNode) RenderWithOptions(opts RenderOptions) string {
+	var builder strings.Builder
+	c.RenderTo(&builder, opts)
 	return builder.String()
 }
 

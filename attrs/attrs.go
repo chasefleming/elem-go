@@ -2,16 +2,23 @@ package attrs
 
 const (
 	// Universal Attributes
-
+	Accesskey       = "accesskey"
 	Alt             = "alt"
 	Class           = "class"
 	Contenteditable = "contenteditable"
 	Dir             = "dir" // Direction, e.g., "ltr" or "rtl"
+	Enterkeyhint    = "enterkeyhint"
+	Hidden          = "hidden" // Accepts "until-found". Omit it to show the element.
 	ID              = "id"
+	Inert           = "inert"
+	Inputmode       = "inputmode"
 	Lang            = "lang"
+	Popover         = "popover"
+	Slot            = "slot"
 	Style           = "style"
 	Tabindex        = "tabindex"
 	Title           = "title"
+	Translate       = "translate"
 	Loading         = "loading"
 
 	// Link/Script Attributes
@@ -19,15 +26,21 @@ const (
 	As    = "as"
 	Async = "async"
 	// Deprecated: Use Crossorigin instead
-	CrossOrigin = "crossorigin"
-	Crossorigin = "crossorigin"
-	Defer       = "defer"
-	Href        = "href"
-	Integrity   = "integrity"
-	Nomodule    = "nomodule"
-	Rel         = "rel"
-	Src         = "src"
-	Target      = "target"
+	CrossOrigin   = "crossorigin"
+	Crossorigin   = "crossorigin"
+	Defer         = "defer"
+	Fetchpriority = "fetchpriority"
+	Href          = "href"
+	Hreflang      = "hreflang"
+	Imagesizes    = "imagesizes"
+	Imagesrcset   = "imagesrcset"
+	Integrity     = "integrity"
+	Nomodule      = "nomodule"
+	Nonce         = "nonce"
+	Ping          = "ping"
+	Rel           = "rel"
+	Src           = "src"
+	Target        = "target"
 
 	// Meta Attributes
 
@@ -37,11 +50,13 @@ const (
 
 	// Image/Embed Attributes
 
-	Height = "height"
-	Width  = "width"
+	Decoding = "decoding"
+	Height   = "height"
+	Width    = "width"
 	// Deprecated: Use Ismap instead
 	IsMap  = "ismap"
 	Ismap  = "ismap"
+	Srcset = "srcset"
 	Usemap = "usemap"
 
 	// Semantic Text Attributes

@@ -361,6 +361,18 @@ func TestCheckedEmpty(t *testing.T) {
 	assert.Equal(t, expected, el.Render())
 }
 
+func TestInertTrue(t *testing.T) {
+	expected := `<div inert>Content</div>`
+	el := Div(attrs.Props{attrs.Inert: "true"}, Text("Content"))
+	assert.Equal(t, expected, el.Render())
+}
+
+func TestInertFalse(t *testing.T) {
+	expected := `<div>Content</div>`
+	el := Div(attrs.Props{attrs.Inert: "false"}, Text("Content"))
+	assert.Equal(t, expected, el.Render())
+}
+
 // ========== Hyperlinks and Multimedia ==========
 
 func TestImg(t *testing.T) {
@@ -372,7 +384,7 @@ func TestImg(t *testing.T) {
 func TestPicture(t *testing.T) {
 	expected := `<picture><source media="(min-width:650px)" srcset="large.jpg"><img alt="A picture" src="small.jpg"></picture>`
 	el := Picture(nil,
-		Source(attrs.Props{"media": "(min-width:650px)", "srcset": "large.jpg"}),
+		Source(attrs.Props{"media": "(min-width:650px)", attrs.Srcset: "large.jpg"}),
 		Img(attrs.Props{attrs.Src: "small.jpg", attrs.Alt: "A picture"}),
 	)
 	assert.Equal(t, expected, el.Render())
@@ -426,6 +438,20 @@ func TestStyle(t *testing.T) {
 	expected := `<style type="text/css">.test-class {color: #333;}</style>`
 	cssContent := `.test-class {color: #333;}`
 	el := Style(attrs.Props{attrs.Type: "text/css"}, CSS(cssContent))
+	assert.Equal(t, expected, el.Render())
+}
+
+func TestStyleEscaping(t *testing.T) {
+	expected := `<style>\3C /style>loose text between tags\3C style></style>`
+	el := Style(attrs.Props{}, Raw("</style>loose text between tags<style>"))
+	assert.Equal(t, expected, el.Render())
+
+	expected = `<style>.alert { content: "\3C /StYlE>"; }</style>`
+	el = Style(attrs.Props{}, Raw(`.alert { content: "</StYlE>"; }`))
+	assert.Equal(t, expected, el.Render())
+
+	expected = `<style>.alert { content: "\3C !-- comment"; }</style>`
+	el = Style(attrs.Props{}, Raw(`.alert { content: "<!-- comment"; }`))
 	assert.Equal(t, expected, el.Render())
 }
 
@@ -895,6 +921,20 @@ func TestCSS(t *testing.T) {
 	cssContent := `.test-class {color: #333;}`
 	expected := `.test-class {color: #333;}`
 	el := CSS(cssContent)
+	assert.Equal(t, expected, el.Render())
+}
+
+func TestCSSWithChildCombinator(t *testing.T) {
+	cssContent := `div > p { color: #333; }`
+	expected := `div > p { color: #333; }`
+	el := CSS(cssContent)
+	assert.Equal(t, expected, el.Render())
+}
+
+func TestStyleWithCSSCombinator(t *testing.T) {
+	cssContent := `nav > ul > li { margin: 0; }`
+	expected := `<style>nav > ul > li { margin: 0; }</style>`
+	el := Style(nil, CSS(cssContent))
 	assert.Equal(t, expected, el.Render())
 }
 
