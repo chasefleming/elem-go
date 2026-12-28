@@ -75,7 +75,8 @@ func (sm *StyleManager) AddCompositeStyle(composite CompositeStyle) string {
 func (sm *StyleManager) GenerateCSS() string {
 	var builder strings.Builder
 
-	for className, style := range sm.styles {
+	for _, className := range sortedKeys(sm.styles) {
+		style := sm.styles[className]
 		keys := sortedKeys(style)
 		builder.WriteString(fmt.Sprintf(".%s { ", className))
 		for _, prop := range keys {
@@ -84,21 +85,22 @@ func (sm *StyleManager) GenerateCSS() string {
 		builder.WriteString("} ")
 	}
 
-	for animationName, keyframes := range sm.animations {
+	for _, animationName := range sortedKeys(sm.animations) {
+		keyframes := sm.animations[animationName]
 		builder.WriteString(fmt.Sprintf("@keyframes %s { ", animationName))
-		keys := sortedKeys(keyframes)
-		for _, key := range keys {
+		for _, key := range sortedKeys(keyframes) {
 			style := keyframes[key]
 			builder.WriteString(fmt.Sprintf("%s { ", key))
-			for prop, value := range style {
-				builder.WriteString(fmt.Sprintf("%s: %s; ", prop, value))
+			for _, prop := range sortedKeys(style) {
+				builder.WriteString(fmt.Sprintf("%s: %s; ", prop, style[prop]))
 			}
 			builder.WriteString("} ")
 		}
 		builder.WriteString("} ")
 	}
 
-	for className, composite := range sm.compositeStyles {
+	for _, className := range sortedKeys(sm.compositeStyles) {
+		composite := sm.compositeStyles[className]
 		keys := sortedKeys(composite.Default)
 		builder.WriteString(fmt.Sprintf(".%s { ", className))
 		for _, prop := range keys {
@@ -106,7 +108,8 @@ func (sm *StyleManager) GenerateCSS() string {
 		}
 		builder.WriteString("} ")
 
-		for pseudoClass, style := range composite.PseudoClasses {
+		for _, pseudoClass := range sortedKeys(composite.PseudoClasses) {
+			style := composite.PseudoClasses[pseudoClass]
 			// Ensure pseudoClass starts with a colon
 			formattedPseudoClass := fmt.Sprintf("%s%s", className, ensureLeadingColon(pseudoClass))
 			keys := sortedKeys(style)
@@ -117,7 +120,8 @@ func (sm *StyleManager) GenerateCSS() string {
 			builder.WriteString("} ")
 		}
 
-		for pseudoElement, style := range composite.PseudoElements {
+		for _, pseudoElement := range sortedKeys(composite.PseudoElements) {
+			style := composite.PseudoElements[pseudoElement]
 			// Ensure pseudoElement starts with a double colon
 			formattedPseudoElement := fmt.Sprintf("%s%s", className, ensureDoubleLeadingColon(pseudoElement))
 			keys := sortedKeys(style)
@@ -128,7 +132,8 @@ func (sm *StyleManager) GenerateCSS() string {
 			builder.WriteString("} ")
 		}
 
-		for mediaQuery, style := range composite.MediaQueries {
+		for _, mediaQuery := range sortedKeys(composite.MediaQueries) {
+			style := composite.MediaQueries[mediaQuery]
 			// Ensure mediaQuery is correctly prefixed
 			formattedMediaQuery := ensureMediaPrefix(mediaQuery)
 			builder.WriteString(fmt.Sprintf("%s { .%s { ", formattedMediaQuery, className))
