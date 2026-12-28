@@ -338,27 +338,26 @@ func (e *Element) RenderWithOptions(opts RenderOptions) string {
 		// Define the <style> element with the generated CSS content
 		styleElement := fmt.Sprintf("<style>%s</style>", cssContent)
 
-		// Check if a <head> tag exists in the HTML content
-		headStartIndex := strings.Index(htmlContent, "<head>")
-		headEndIndex := strings.Index(htmlContent, "</head>")
+		// Inject just before </head> when a head element exists. Match the
+		// closing tag rather than "<head>" so a head with attributes
+		// (<head lang="en">) is still recognised.
+		if headEndIndex := strings.Index(htmlContent, "</head>"); headEndIndex != -1 {
+			return htmlContent[:headEndIndex] + styleElement + htmlContent[headEndIndex:]
+		}
 
-		if headStartIndex != -1 && headEndIndex != -1 {
-			// If <head> exists, inject the style content just before </head>
-			beforeHead := htmlContent[:headEndIndex]
-			afterHead := htmlContent[headEndIndex:]
-			modifiedHTML := beforeHead + styleElement + afterHead
-			return modifiedHTML
-		} else {
-			// If <head> does not exist, create it and inject the style content
-			// Assuming <html> tag exists and injecting <head> immediately after <html>
-			htmlTagEnd := strings.Index(htmlContent, ">") + 1
-			if htmlTagEnd > 0 {
-				beforeHTML := htmlContent[:htmlTagEnd]
-				afterHTML := htmlContent[htmlTagEnd:]
-				modifiedHTML := beforeHTML + "<head>" + styleElement + "</head>" + afterHTML
-				return modifiedHTML
+		// No head element: create one immediately after the opening <html>
+		// tag. Searching for the first ">" would land inside the doctype
+		// preamble ("<!DOCTYPE html>") and put the head outside <html>.
+		if htmlStartIndex := strings.Index(htmlContent, "<html"); htmlStartIndex != -1 {
+			if tagEnd := strings.Index(htmlContent[htmlStartIndex:], ">"); tagEnd != -1 {
+				insertAt := htmlStartIndex + tagEnd + 1
+				return htmlContent[:insertAt] + "<head>" + styleElement + "</head>" + htmlContent[insertAt:]
 			}
 		}
+
+		// No <html> element either (a fragment): prepend the style element
+		// rather than nesting a head inside some other element.
+		return styleElement + htmlContent
 	}
 
 	// Return the original HTML content if no modifications were made

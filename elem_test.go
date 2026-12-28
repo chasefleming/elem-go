@@ -1,6 +1,7 @@
 package elem
 
 import (
+	"github.com/chasefleming/elem-go/attrs"
 	"github.com/stretchr/testify/assert"
 	"testing"
 )
@@ -37,4 +38,23 @@ func TestRenderWithOptionsInjectsCSSIntoHead(t *testing.T) {
 
 	// Use testify's assert.Equal to check if the HTML output matches the expected HTML
 	assert.Equal(t, expectedHTML, htmlOutput, "The generated HTML should include the CSS in the <head> section")
+}
+
+func TestRenderWithOptionsInjectsCSSIntoHeadWithAttributes(t *testing.T) {
+	e := Html(nil,
+		Head(attrs.Props{"lang": "en"}),
+		Body(nil, Text("hi")),
+	)
+	opts := RenderOptions{StyleManager: &MockStyleManager{}}
+	assert.Equal(t,
+		"<!DOCTYPE html><html><head lang=\"en\"><style>body { background-color: #fff; }</style></head><body>hi</body></html>",
+		e.RenderWithOptions(opts))
+}
+
+func TestRenderWithOptionsCreatesHeadInsideHtml(t *testing.T) {
+	e := Html(attrs.Props{"lang": "en"}, Body(nil, Text("hi")))
+	opts := RenderOptions{StyleManager: &MockStyleManager{}}
+	assert.Equal(t,
+		"<!DOCTYPE html><html lang=\"en\"><head><style>body { background-color: #fff; }</style></head><body>hi</body></html>",
+		e.RenderWithOptions(opts))
 }
