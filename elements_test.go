@@ -373,6 +373,18 @@ func TestInertFalse(t *testing.T) {
 	assert.Equal(t, expected, el.Render())
 }
 
+func TestFormnovalidateTrue(t *testing.T) {
+	expected := `<button formnovalidate type="submit">Save draft</button>`
+	el := Button(attrs.Props{attrs.Type: "submit", attrs.Formnovalidate: "true"}, Text("Save draft"))
+	assert.Equal(t, expected, el.Render())
+}
+
+func TestFormnovalidateFalse(t *testing.T) {
+	expected := `<button type="submit">Save draft</button>`
+	el := Button(attrs.Props{attrs.Type: "submit", attrs.Formnovalidate: "false"}, Text("Save draft"))
+	assert.Equal(t, expected, el.Render())
+}
+
 // ========== Hyperlinks and Multimedia ==========
 
 func TestImg(t *testing.T) {
