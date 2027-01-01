@@ -275,7 +275,7 @@ content := elem.Div(attrs.Props{
 
 Custom elements and attributes are validated during rendering to prevent code injection.
 
-Valid element names must start with an ASCII letter and contain only ASCII letters, digits, hyphens, or underscores. Attribute names mustfollow the [HTML attribute name rules](https://html.spec.whatwg.org/multipage/syntax.html#attributes-2).
+Valid element names must start with an ASCII letter and contain only ASCII letters, digits, hyphens, or underscores. Attribute names must follow the [HTML attribute name rules](https://html.spec.whatwg.org/multipage/syntax.html#attributes-2).
 
 By default, invalid names are replaced with no-op placeholders:
 
@@ -298,10 +298,10 @@ html := el.RenderWithOptions(elem.RenderOptions{
     InvalidTagMode:  elem.InvalidNamePanic,
     InvalidAttrMode: elem.InvalidNamePanic,
 })
-// Panics with: "invalid tag name: bad>tag"
+// Panics with: "invalid tag: bad>tag"
 ```
 
-A deprecated `elem.InvalidNameAsIs` mode is also provided for backwards compatibility to render names as-is without any validation, though it is highy insecure, not recommended, and may be removed in future versions.
+A deprecated `elem.InvalidNameAsIs` mode is also provided for backwards compatibility to render names as-is without any validation, though it is highly insecure, not recommended, and may be removed in future versions.
 
 ## Advanced CSS Styling with `StyleManager`
 

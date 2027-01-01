@@ -161,8 +161,9 @@ func NewScriptNode(node Node) ScriptNode {
 }
 
 func (t ScriptNode) RenderTo(builder *strings.Builder, opts RenderOptions) {
-	scriptContents := EscapeScriptContents(t.node.RenderWithOptions(opts))
-	builder.WriteString(scriptContents)
+	var contents strings.Builder
+	t.node.RenderTo(&contents, opts)
+	builder.WriteString(EscapeScriptContents(contents.String()))
 }
 
 func (t ScriptNode) Render() string {
@@ -254,7 +255,7 @@ func (e *Element) RenderTo(builder *strings.Builder, opts RenderOptions) {
 
 	if opts.InvalidTagMode != InvalidNameAsIs && !validTagName(e.Tag) {
 		if opts.InvalidTagMode == InvalidNamePanic {
-			panic(fmt.Sprintf("invalid tag name %q", e.Tag))
+			panic(fmt.Sprintf("invalid tag: %q", e.Tag))
 		}
 		if e.Tag == "" {
 			builder.WriteString("<!-- empty tag -->")

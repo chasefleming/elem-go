@@ -1105,10 +1105,10 @@ func TestInvalidTagNamePanic(t *testing.T) {
 		tag      string
 		expected string
 	}{
-		{tag: "", expected: `invalid tag name ""`},
-		{tag: "div onclick=alert(1)", expected: `invalid tag name "div onclick=alert(1)"`},
-		{tag: "div><script>alert(1)</script><div", expected: `invalid tag name "div><script>alert(1)</script><div"`},
-		{tag: "1invalid", expected: `invalid tag name "1invalid"`},
+		{tag: "", expected: `invalid tag: ""`},
+		{tag: "div onclick=alert(1)", expected: `invalid tag: "div onclick=alert(1)"`},
+		{tag: "div><script>alert(1)</script><div", expected: `invalid tag: "div><script>alert(1)</script><div"`},
+		{tag: "1invalid", expected: `invalid tag: "1invalid"`},
 	}
 	for _, tc := range cases {
 		el := &Element{Tag: tc.tag, Children: []Node{Text("hi")}}

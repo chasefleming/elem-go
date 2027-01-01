@@ -38,3 +38,12 @@ func TestRenderWithOptionsInjectsCSSIntoHead(t *testing.T) {
 	// Use testify's assert.Equal to check if the HTML output matches the expected HTML
 	assert.Equal(t, expectedHTML, htmlOutput, "The generated HTML should include the CSS in the <head> section")
 }
+
+func TestScriptFragmentWithStyleManager(t *testing.T) {
+	expected := `<!DOCTYPE html><html><head><style>body { background-color: #fff; }</style></head><body><script>let a = b > c;</script></body></html>`
+	el := Html(nil,
+		Head(nil),
+		Body(nil, Script(nil, Fragment(Raw("let a = b > c;")))),
+	)
+	assert.Equal(t, expected, el.RenderWithOptions(RenderOptions{StyleManager: &MockStyleManager{}}))
+}
