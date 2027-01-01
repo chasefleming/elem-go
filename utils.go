@@ -148,9 +148,10 @@ func validAttrName(name string) bool {
 	return true
 }
 
-// validTagName reports whether tag is a valid HTML tag name:
-// an ASCII letter followed by zero or more ASCII letters, digits, hyphens, or underscores.
-// Underscores are allowed because the WHATWG custom element name grammar (PCENChar) permits them.
+// validTagName reports whether tag is a syntax-safe HTML tag name:
+// an ASCII letter (required by https://html.spec.whatwg.org/multipage/parsing.html#tag-open-state)
+// followed by zero or more valid HTML attribute-name characters (per validAttrName),
+// allowing standard HTML5 elements, Unicode custom elements, and namespaced tags (e.g. "svg:rect").
 func validTagName(tag string) bool {
 	if len(tag) == 0 {
 		return false
@@ -159,13 +160,10 @@ func validTagName(tag string) bool {
 	if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
 		return false
 	}
-	for i := 1; i < len(tag); i++ {
-		c = tag[i]
-		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_') {
-			return false
-		}
+	if len(tag) == 1 {
+		return true
 	}
-	return true
+	return validAttrName(tag[1:])
 }
 
 // writeSanitizedName writes name to builder with every rune outside

@@ -129,6 +129,7 @@ func TestInvalidAttrName(t *testing.T) {
 
 func TestValidTagName(t *testing.T) {
 	valid := []string{
+		"p",
 		"div",
 		"h1",
 		"DIV",
@@ -136,6 +137,17 @@ func TestValidTagName(t *testing.T) {
 		"my-el_1",
 		"div_name",
 		"x-card-2",
+		"div:name",
+		"svg:rect",
+		"div.name",
+		"my-widget.1",
+		"div-名前",
+		"math-α",
+		"emotion-😍",
+		"x-\u00a0",
+		"x-\ufdcf",
+		"x-\ufdf0",
+		"x-\ufffd",
 	}
 	for _, tag := range valid {
 		assert.True(t, validTagName(tag), "expected %q to be valid", tag)
@@ -143,10 +155,34 @@ func TestValidTagName(t *testing.T) {
 
 	invalid := []string{
 		"",
+		" ",
 		"1div",
 		"-div",
 		"_div",
+		":div",
+		".div",
+		"名前",
+		"名前-div",
 		"div onclick=alert(1)",
+		"div\tonclick=alert(1)",
+		"div\nonclick=alert(1)",
+		"div\ronclick=alert(1)",
+		"div\fonclick=alert(1)",
+		"div\x00",
+		"div\x1f",
+		"div\x7f",
+		"div\u0080",
+		"div\u009f",
+		"div\ufdd0",
+		"div\ufdef",
+		"div\ufffe",
+		"div\uffff",
+		"div\U0001fffe",
+		"div\U0010ffff",
+		"div\x80",
+		"div\xff",
+		"div\xc0\xaf",
+		"div\xed\xa0\x80",
 		"div><b>hi</b><div",
 		"div/class",
 		"div\"a",
@@ -154,8 +190,7 @@ func TestValidTagName(t *testing.T) {
 		"div\n",
 		"div<",
 		"div=",
-		"div:name",
-		"div.name",
+		"div-名前 foo",
 	}
 	for _, tag := range invalid {
 		assert.False(t, validTagName(tag), "expected %q to be invalid", tag)

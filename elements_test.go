@@ -1085,7 +1085,9 @@ func TestInvalidTagNamePlaceholder(t *testing.T) {
 		{tag: "div><script>alert(1)</script><div", expected: "<!-- invalid tag: div__script_alert_1___script__div -->"},
 		{tag: "1invalid", expected: "<!-- invalid tag: 1invalid -->"},
 		{tag: "div-->", expected: "<!-- invalid tag: div--_ -->"},
-		{tag: "div-名前", expected: "<!-- invalid tag: div-__ -->"},
+		{tag: "名前-div", expected: "<!-- invalid tag: __-div -->"},
+		{tag: "div-名前 foo", expected: "<!-- invalid tag: div-___foo -->"},
+		{tag: "div\ufdd0", expected: "<!-- invalid tag: div_ -->"},
 	}
 	for _, tc := range cases {
 		el := &Element{Tag: tc.tag, Children: []Node{Text("hi")}}
@@ -1125,7 +1127,7 @@ func TestInvalidTagNameAsIs(t *testing.T) {
 		expected string
 	}{
 		{tag: "", expected: "<>hi</>"},
-		{tag: "ns:widget", expected: "<ns:widget>hi</ns:widget>"},
+		{tag: "bad tag", expected: "<bad tag>hi</bad tag>"},
 		{tag: "1invalid", expected: "<1invalid>hi</1invalid>"},
 	}
 	for _, tc := range cases {
@@ -1134,9 +1136,9 @@ func TestInvalidTagNameAsIs(t *testing.T) {
 	}
 
 	// StyleManager still injects CSS when InvalidTagMode is InvalidNameAsIs.
-	styled := &Element{Tag: "ns:html", Children: []Node{Body(nil, Text("hi"))}}
+	styled := &Element{Tag: "1html", Children: []Node{Body(nil, Text("hi"))}}
 	assert.Equal(t,
-		"<ns:html><head><style>body { background-color: #fff; }</style></head><body>hi</body></ns:html>",
+		"<1html><head><style>body { background-color: #fff; }</style></head><body>hi</body></1html>",
 		styled.RenderWithOptions(RenderOptions{
 			InvalidTagMode: InvalidNameAsIs,
 			StyleManager:   &MockStyleManager{},
@@ -1191,12 +1193,26 @@ func TestIndependentInvalidTagAndAttrModes(t *testing.T) {
 }
 
 func TestCustomElementTagAllowed(t *testing.T) {
-	el := &Element{
-		Tag:      "my-widget_1",
-		Attrs:    attrs.Props{attrs.ID: "w1", "hx-on:click": "doSomething()"},
-		Children: []Node{Text("ok")},
+	cases := []struct {
+		tag      string
+		attrs    attrs.Props
+		expected string
+	}{
+		{
+			tag:      "my-widget_1",
+			attrs:    attrs.Props{attrs.ID: "w1", "hx-on:click": "doSomething()"},
+			expected: `<my-widget_1 hx-on:click="doSomething()" id="w1">ok</my-widget_1>`,
+		},
+		{tag: "my-widget.1", expected: `<my-widget.1>ok</my-widget.1>`},
+		{tag: "svg:rect", attrs: attrs.Props{"width": "10"}, expected: `<svg:rect width="10">ok</svg:rect>`},
+		{tag: "div-名前", expected: `<div-名前>ok</div-名前>`},
+		{tag: "math-α", expected: `<math-α>ok</math-α>`},
+		{tag: "emotion-😍", expected: `<emotion-😍>ok</emotion-😍>`},
 	}
-	assert.Equal(t, `<my-widget_1 hx-on:click="doSomething()" id="w1">ok</my-widget_1>`, el.Render())
+	for _, tc := range cases {
+		el := &Element{Tag: tc.tag, Attrs: tc.attrs, Children: []Node{Text("ok")}}
+		assert.Equal(t, tc.expected, el.Render())
+	}
 }
 
 func TestFragmentIgnoresAttrs(t *testing.T) {

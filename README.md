@@ -273,9 +273,9 @@ content := elem.Div(attrs.Props{
 
 ### Tag and Attribute Name Validation
 
-Custom elements and attributes are validated during rendering to prevent code injection.
+Custom elements and attributes use syntax-safe validation during rendering to prevent HTML and attribute injection while supporting standard HTML5 elements, Unicode custom elements, and namespaced tags.
 
-Valid element names must start with an ASCII letter and contain only ASCII letters, digits, hyphens, or underscores. Attribute names must follow the [HTML attribute name rules](https://html.spec.whatwg.org/multipage/syntax.html#attributes-2).
+Attribute names must follow the [HTML attribute name rules](https://html.spec.whatwg.org/multipage/syntax.html#attributes-2) (additionally rejecting `<` and invalid UTF-8). Valid element names must start with an ASCII letter (`a-z`, `A-Z`)—as required by the [HTML tokenizer](https://html.spec.whatwg.org/multipage/parsing.html#tag-open-state)—followed by zero or more valid attribute-name characters.
 
 By default, invalid names are replaced with no-op placeholders:
 

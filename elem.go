@@ -65,9 +65,9 @@ type InvalidNameMode int
 
 const (
 	// InvalidNamePlaceholder renders an HTML comment (<!-- empty tag --> or
-	// <!-- invalid tag: ... --> with invalid characters replaced by '_') in place
-	// of elements with invalid tag names, and replaces invalid attribute names
-	// with valueless data-invalid-attr (for empty names) or
+	// <!-- invalid tag: ... --> with characters outside [a-zA-Z0-9-_] replaced
+	// by '_') in place of elements with invalid tag names, and replaces invalid
+	// attribute names with valueless data-invalid-attr (for empty names) or
 	// data-invalid-attr-... attributes (with characters outside [a-zA-Z0-9-_]
 	// replaced by '_').
 	// This is the default (zero value) so invalid names are never silently dropped.
