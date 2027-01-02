@@ -38,3 +38,66 @@ func TestRenderWithOptionsInjectsCSSIntoHead(t *testing.T) {
 	// Use testify's assert.Equal to check if the HTML output matches the expected HTML
 	assert.Equal(t, expectedHTML, htmlOutput, "The generated HTML should include the CSS in the <head> section")
 }
+
+func TestNilNodeRendering(t *testing.T) {
+	var nilEl *Element
+
+	cases := []struct {
+		name string
+		node Node
+		want string
+	}{
+		{
+			name: "nil child",
+			node: Div(nil, nil),
+			want: "<div></div>",
+		},
+		{
+			name: "nil child between text nodes",
+			node: Div(nil, Text("a"), nil, Text("b")),
+			want: "<div>ab</div>",
+		},
+		{
+			name: "conditional nil branch",
+			node: Div(nil, If[Node](false, P(nil, Text("hidden")), nil)),
+			want: "<div></div>",
+		},
+		{
+			name: "typed nil Element child",
+			node: Div(nil, nilEl),
+			want: "<div></div>",
+		},
+		{
+			name: "nil Element root",
+			node: nilEl,
+			want: "",
+		},
+		{
+			name: "nil Script child",
+			node: Script(nil, nil),
+			want: "<script></script>",
+		},
+		{
+			name: "nil Style child",
+			node: Style(nil, nil),
+			want: "<style></style>",
+		},
+		{
+			name: "nil children in Fragment",
+			node: Fragment(nil, P(nil, Text("ok")), nil),
+			want: "<p>ok</p>",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.NotPanics(t, func() {
+				assert.Equal(t, tc.want, tc.node.Render())
+			})
+		})
+	}
+
+	assert.NotPanics(t, func() {
+		assert.Equal(t, "", nilEl.RenderWithOptions(RenderOptions{StyleManager: &MockStyleManager{}}))
+	})
+}
