@@ -260,6 +260,56 @@ func TestCommentEscaping(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
+func TestCommentEscapingOverlap(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "open-close overlap",
+			input: "<!-->",
+			want:  "<!-- &lt;!--&gt; -->",
+		},
+		{
+			name:  "open-dash-close overlap",
+			input: "<!--->",
+			want:  "<!-- &lt;!---&gt; -->",
+		},
+		{
+			name:  "open-bang-close overlap",
+			input: "<!--!>",
+			want:  "<!-- &lt;!--!&gt; -->",
+		},
+		{
+			name:  "open-dash-bang-close overlap",
+			input: "<!---!>",
+			want:  "<!-- &lt;!---!&gt; -->",
+		},
+		{
+			name:  "adjacent open and close",
+			input: "<!---->",
+			want:  "<!-- &lt;!----&gt; -->",
+		},
+		{
+			name:  "trailing incomplete open after escaped open",
+			input: "<!--<!-",
+			want:  "<!-- &lt;!--&lt;!- -->",
+		},
+		{
+			name:  "script breakout via overlapping delimiter",
+			input: "<!--><script>alert(1)</script>",
+			want:  "<!-- &lt;!--&gt;<script>alert(1)</script> -->",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, Comment(tc.input).Render())
+		})
+	}
+}
+
 // ========== Lists ==========
 
 func TestLi(t *testing.T) {
