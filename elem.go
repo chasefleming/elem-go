@@ -129,6 +129,9 @@ func NewScriptNode(node Node) ScriptNode {
 }
 
 func (t ScriptNode) RenderTo(builder *strings.Builder, opts RenderOptions) {
+	if t.node == nil {
+		return
+	}
 	scriptContents := EscapeScriptContents(t.node.Render())
 	builder.WriteString(scriptContents)
 }
@@ -152,6 +155,9 @@ func NewCSSNode(node Node) CSSNode {
 }
 
 func (c CSSNode) RenderTo(builder *strings.Builder, opts RenderOptions) {
+	if c.node == nil {
+		return
+	}
 	styleContents := EscapeStyleContents(c.node.Render())
 	builder.WriteString(styleContents)
 }
@@ -209,6 +215,10 @@ type Element struct {
 }
 
 func (e *Element) RenderTo(builder *strings.Builder, opts RenderOptions) {
+	if e == nil {
+		return
+	}
+
 	// The HTML tag needs a doctype preamble in order to ensure
 	// browsers don't render in legacy/quirks mode
 	// https://developer.mozilla.org/en-US/docs/Glossary/Doctype
@@ -264,7 +274,9 @@ func (e *Element) RenderTo(builder *strings.Builder, opts RenderOptions) {
 
 	// Build the content
 	for _, child := range e.Children {
-		child.RenderTo(builder, opts)
+		if child != nil {
+			child.RenderTo(builder, opts)
+		}
 	}
 
 	if !isFragment {
@@ -310,6 +322,9 @@ func (e *Element) Render() string {
 // estimateSize walks the tree and returns an approximate rendered length,
 // used to preallocate the output buffer and avoid repeated growth copies.
 func (e *Element) estimateSize() int {
+	if e == nil {
+		return 0
+	}
 	// Attributes are estimated at a flat average rather than iterated,
 	// since ranging over the map costs more than an occasional resize.
 	size := 2*len(e.Tag) + 5 + len(e.Attrs)*24
@@ -327,6 +342,9 @@ func (e *Element) estimateSize() int {
 }
 
 func (e *Element) RenderWithOptions(opts RenderOptions) string {
+	if e == nil {
+		return ""
+	}
 	var builder strings.Builder
 	builder.Grow(e.estimateSize())
 	e.RenderTo(&builder, opts)
