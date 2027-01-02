@@ -14,9 +14,8 @@ var nodeContentReplacer = strings.NewReplacer(
 	">", "&gt;",
 )
 
-// commentContentsReplacer handles escaping of disallowed sequences in HTML comments
-var commentContentsReplacer = strings.NewReplacer(
-	"<!--", "&lt;!--",
+// commentEndReplacer handles escaping of disallowed closing sequences in HTML comments
+var commentEndReplacer = strings.NewReplacer(
 	"-->", "--&gt;",
 	"--!>", "--!&gt;",
 )
@@ -77,7 +76,12 @@ func EscapeCdataContents(s string) string {
 
 // EscapeCommentContents escapes the contents of a comment node to ensure safe rendering according to https://html.spec.whatwg.org/multipage/syntax.html#comments
 func EscapeCommentContents(s string) string {
-	s = commentContentsReplacer.Replace(s)
+	// Escape "<!--" first because its replacement ("&lt;!--") still ends with "--"
+	// and can form "-->" or "--!>" with a following ">" or "!>" (e.g. "<!-->", "<!--!>").
+	if strings.Contains(s, "<!--") {
+		s = strings.ReplaceAll(s, "<!--", "&lt;!--")
+	}
+	s = commentEndReplacer.Replace(s)
 
 	// comments cannot start with specific character sequences
 	if strings.HasPrefix(s, "->") {
